@@ -98,45 +98,58 @@ def login():
                             })
         return jsonify(rst_lst)
 
-@API.route('/change password',methods=['UPDATE'])
+@API.route('/change password',methods=['PATCH'])
 def change_pass():
     data=request.get_json()
-    return db.change_pass(data.get('id'),data.get('hashed_pass_new'))
+    rows =db.change_pass(data.get('id'),data.get('hashed_pass_new'))
+    return {"flag":rows[0].flag}
 
 @API.route('/remove room',methods=['DELETE'])
 def rem_room():
     data = request.get_json()
-    return db.rem_room(data.get('id'))
+    rows = db.rem_room(data.get('id'))
+    return {"flag": rows[0].flag}
 
 @API.route('/add room',methods=['POST'])
 def add_room():
     data = request.get_json()
-    return db.add_room(data.get('id'))
+    rows = db.add_room(data.get('id'))
+    return {"flag":rows[0].flag}
 
 @API.route('/remove doctor',methods=['DELETE'])
 def rem_doc():
     data = request.get_json()
-    return db.rem_doc(data.get('id'))
+    rows = db.rem_doc(data.get('id'))
+    return {"flag":rows[0].flag}
 
 @API.route('/add doctor',methods=['POST'])
 def add_doc():
     data = request.get_json()
-    return db.add_doc(data.get('id'),data.get('name'))
+    rows = db.add_doc(data.get('id'),data.get('name'))
+    return {"flag":rows[0].flag}
 
 @API.route('/view clerk',methods=['GET'])
 def view_clerk():
     data = request.args
-    return db.view_clerk(data.get('id'))
+    rows = db.view_clerk(data.get('id'))
+    rst_lst = []
+    for row in rows:
+        rst_lst.append({"cid": row.eid,
+                        "name": row.name
+                        })
+    return jsonify(rst_lst)
 
 @API.route('/add clerk',methods=['POST'])
 def add_clerk():
     data = request.get_json()
-    return db.add_clerk(data.get('id'),data.get('name'),data.get('hashed_pass'))
+    rows = db.add_clerk(data.get('id'),data.get('name'),data.get('hashed_pass'))
+    return {"flag":rows[0].flag}
 
 @API.route('/remove clerk',methods=['DELETE'])
 def rem_clerk():
     data = request.get_json()
-    return db.rem_clerk(data.get('id'))
+    rows = db.rem_clerk(data.get('id'))
+    return {"flag":rows[0].flag}
 
 
 
