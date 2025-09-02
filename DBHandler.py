@@ -72,10 +72,11 @@ class DbHandler:
         self.close_conn()
         return response
 
-    def login(self,id,hashedpass):
+    def login(self,id):
         self.open_conn()
-        self.cursor.execute('Denta.elogin ?,?',(id,hashedpass))
+        self.cursor.execute('Denta.get_hash ?',(id))
         response=self.cursor.fetchall()
+        print(response)
         self.close_conn()
         return response
 

@@ -1,6 +1,6 @@
 from flask import Blueprint,request,jsonify
 from urllib3.util.util import to_bytes
-
+import bcrypt 
 from DBHandler import DbHandler
 
 db=DbHandler()
@@ -86,17 +86,15 @@ def view_doc():
 @API.route('/login',methods=['POST'])
 def login():
     data = request.get_json()
-    rows = db.login(data.get('id'),data.get('hashedpassed').to_bytes(16,byteorder='little'))
-    if len(rows[0]) == 1 :
-        return {"flag":rows[0].flag}
-    else :
-        rst_lst = []
-        for row in rows:
-            rst_lst.append({"eid": row.eid,
-                            "name": row.name,
-                            'etype':row.etype
-                            })
-        return jsonify(rst_lst)
+    pswd = data.get('password').encode('utf-8')
+    stored = db.login(data.get('id'))[0][0]
+
+    print(type(pswd),type(stored))
+
+    if bcrypt.checkpw(pswd,stored):
+        return {'flag':"success"}
+    else:
+        return {'flag':"failed"}
 
 @API.route('/change password',methods=['PATCH'])
 def change_pass():
@@ -142,7 +140,10 @@ def view_clerk():
 @API.route('/add clerk',methods=['POST'])
 def add_clerk():
     data = request.get_json()
-    rows = db.add_clerk(data.get('id'),data.get('name'),data.get('hashed_pass'))
+    pswd = data.get('password').encode('utf-8')
+    hashed = bcrypt.hashpw(pswd,bcrypt.gensalt())
+    print(type(hashed))
+    rows = db.add_clerk(data.get('id'),data.get('name'),hashed)
     return {"flag":rows[0].flag}
 
 @API.route('/remove clerk',methods=['DELETE'])
